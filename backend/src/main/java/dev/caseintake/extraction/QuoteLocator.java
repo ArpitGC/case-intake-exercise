@@ -23,7 +23,7 @@ public final class QuoteLocator {
     private final int[] codePoints;
     /** Normalised text, one char per kept code point. */
     private final String normalised;
-    /** For each char of {@link #normalised}, the code point index it came from in the original text. */
+    /** For each UTF-16 char of {@link #normalised}, the code point index it came from in the original text. */
     private final int[] origin;
     private final List<int[]> pageMarkers;
 
@@ -31,7 +31,8 @@ public final class QuoteLocator {
         this.text = text;
         this.codePoints = text.codePoints().toArray();
         StringBuilder sb = new StringBuilder(codePoints.length);
-        int[] map = new int[codePoints.length];
+        // One entry per UTF-16 char of the normalised text (a supplementary code point takes two).
+        int[] map = new int[codePoints.length * 2];
         int n = 0;
         boolean lastWasSpace = true;
         for (int i = 0; i < codePoints.length; i++) {
@@ -46,7 +47,9 @@ public final class QuoteLocator {
                 lastWasSpace = false;
             }
             sb.appendCodePoint(cp);
-            map[n++] = i;
+            for (int k = 0; k < Character.charCount(cp); k++) {
+                map[n++] = i;
+            }
         }
         this.normalised = sb.toString();
         this.origin = Arrays.copyOf(map, n);
