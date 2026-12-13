@@ -104,14 +104,17 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 
-  it("loads the catalog and documents, then the first document", async () => {
+  it("opens on the overview, then shows a document when it is picked", async () => {
     mockFetch({
       "/catalog": catalog,
       "/documents": [{ id: "T01", title: "Test document", caseCount: 1, flags: [], hasText: true, progress: { reviewed: 0, total: 6 } }],
       "/duplicates": { groups: [] },
       "/documents/T01": detail,
     });
+    window.location.hash = "";
     render(<App />);
+    expect(await screen.findByRole("heading", { name: "Case intake queue" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "T01" }));
     expect(await screen.findByRole("heading", { name: "Test document" })).toBeInTheDocument();
     expect(screen.getByText("Alpha name")).toBeInTheDocument();
   });

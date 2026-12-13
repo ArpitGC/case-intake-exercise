@@ -4,15 +4,27 @@ import { humanize } from "../lib/fields";
 interface Props {
   documents: DocumentSummary[];
   selectedId?: string;
-  view: "document" | "duplicates";
+  view: "home" | "document" | "duplicates";
   onSelect: (id: string) => void;
+  onShowHome: () => void;
   onShowDuplicates: () => void;
   duplicateCount: number;
 }
 
-export function DocumentList({ documents, selectedId, view, onSelect, onShowDuplicates, duplicateCount }: Props) {
+export function DocumentList({ documents, selectedId, view, onSelect, onShowDuplicates, onShowHome, duplicateCount }: Props) {
   return (
     <nav className="doclist" aria-label="Documents">
+      <button
+        type="button"
+        className={`docitem home-link${view === "home" ? " active" : ""}`}
+        aria-current={view === "home" ? "page" : undefined}
+        onClick={onShowHome}
+      >
+        <span className="docitem-top">
+          <span className="docid">Overview</span>
+        </span>
+        <span className="doctitle">All documents and review progress</span>
+      </button>
       <div className="doclist-head">
         <span className="eyebrow">Inbox</span>
         <span className="muted">{documents.length} documents</span>

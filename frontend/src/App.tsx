@@ -4,18 +4,21 @@ import { api } from "./lib/api";
 import { DocumentList } from "./components/DocumentList";
 import { ReviewScreen } from "./components/ReviewScreen";
 import { DuplicatesView } from "./components/DuplicatesView";
+import { Overview } from "./components/Overview";
 import { EmptyState, ErrorState, Loading } from "./components/States";
 
-type Route = { view: "document"; id?: string } | { view: "duplicates" };
+type Route = { view: "home" } | { view: "document"; id: string } | { view: "duplicates" };
 
 const DUPLICATES_HASH = "#/duplicates";
 const DOCUMENT_HASH = "#/documents/";
+const HOME_HASH = "#/";
 
 function readRoute(): Route {
   const h = window.location.hash;
   if (h === DUPLICATES_HASH) return { view: "duplicates" };
-  if (h.startsWith(DOCUMENT_HASH)) return { view: "document", id: decodeURIComponent(h.slice(DOCUMENT_HASH.length)) };
-  return { view: "document" };
+  if (h.startsWith(DOCUMENT_HASH) && h.length > DOCUMENT_HASH.length)
+    return { view: "document", id: decodeURIComponent(h.slice(DOCUMENT_HASH.length)) };
+  return { view: "home" };
 }
 
 type Load<T> = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; data: T };
@@ -42,8 +45,7 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, [loadBase]);
 
-  const documents = base.state === "ready" ? base.data.documents : undefined;
-  const docId = route.view === "document" ? (route.id ?? documents?.[0]?.id) : undefined;
+  const docId = route.view === "document" ? route.id : undefined;
 
   const loadDetail = useCallback(async (id: string, quiet = false) => {
     if (!quiet) setDetail({ state: "loading" });
@@ -66,6 +68,9 @@ export function App() {
     setBase((b) => (b.state === "ready" ? { state: "ready", data: { ...b.data, documents: list } } : b));
   }, [docId]);
 
+  const openDocument = (id: string) => (window.location.hash = DOCUMENT_HASH + encodeURIComponent(id));
+  const showDuplicates = () => (window.location.hash = DUPLICATES_HASH);
+
   if (base.state === "loading") return <Shell><Loading label="Loading documents" /></Shell>;
   if (base.state === "error")
     return (
@@ -83,12 +88,15 @@ export function App() {
           selectedId={docId}
           view={route.view}
           duplicateCount={duplicates.length}
-          onSelect={(id) => (window.location.hash = DOCUMENT_HASH + encodeURIComponent(id))}
-          onShowDuplicates={() => (window.location.hash = DUPLICATES_HASH)}
+          onSelect={openDocument}
+          onShowDuplicates={showDuplicates}
+          onShowHome={() => (window.location.hash = HOME_HASH)}
         />
         <main className="main">
-          {route.view === "duplicates" ? (
-            <DuplicatesView catalog={catalog} groups={duplicates} onOpen={(id) => (window.location.hash = DOCUMENT_HASH + encodeURIComponent(id))} />
+          {route.view === "home" ? (
+            <Overview documents={base.data.documents} duplicates={duplicates} onOpen={openDocument} onShowDuplicates={showDuplicates} />
+          ) : route.view === "duplicates" ? (
+            <DuplicatesView catalog={catalog} groups={duplicates} onOpen={openDocument} />
           ) : base.data.documents.length === 0 ? (
             <EmptyState icon="∅" title="No documents">
               <p>Run the pipeline to produce outputs, then reload.</p>
@@ -110,10 +118,10 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="brand">
+        <a className="brand" href={HOME_HASH} title="Back to overview">
           <span className="brand-mark" aria-hidden="true" />
           Case Intake
-        </span>
+        </a>
         <span className="topbar-sub">Reviewer workspace</span>
       </header>
       {children}
