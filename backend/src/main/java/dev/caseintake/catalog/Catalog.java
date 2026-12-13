@@ -1,0 +1,64 @@
+package dev.caseintake.catalog;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * The field catalog: the single source of truth for field ids, types, options and validation.
+ * Nothing else in the code base names a field id.
+ */
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record Catalog(
+        @JsonProperty("catalog_version") String version,
+        String description,
+        Map<String, String> statuses,
+        @JsonProperty("confidence_levels") List<String> confidenceLevels,
+        List<Section> sections,
+        List<FieldDef> fields) {
+
+    public Catalog {
+        statuses = statuses == null ? Map.of() : Map.copyOf(statuses);
+        confidenceLevels = confidenceLevels == null ? List.of() : List.copyOf(confidenceLevels);
+        sections = sections == null ? List.of() : List.copyOf(sections);
+        fields = fields == null ? List.of() : List.copyOf(fields);
+    }
+
+    public Optional<FieldDef> field(String id) {
+        return fields.stream().filter(f -> f.id().equals(id)).findFirst();
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Section(String id, String label) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Option(String code, String label) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Validation(String pattern, Double min, Double max) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record FieldDef(
+            String id,
+            String label,
+            String section,
+            FieldType type,
+            List<Option> options,
+            Validation validation,
+            String guidance) {
+
+        public FieldDef {
+            options = options == null ? List.of() : List.copyOf(options);
+        }
+
+        public List<String> optionCodes() {
+            return options.stream().map(Option::code).toList();
+        }
+    }
+}

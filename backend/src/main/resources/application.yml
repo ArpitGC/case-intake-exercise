@@ -1,0 +1,31 @@
+# Model used by the live pipeline. Switching provider is a change here (or the matching LLM_* environment variable).
+llm:
+  provider: ${LLM_PROVIDER:gemini}            # gemini | openai-compatible
+  model: ${LLM_MODEL:gemini-2.5-flash}
+  base-url: ${LLM_BASE_URL:}                   # empty = provider default
+  api-key-env: ${LLM_API_KEY_ENV:GEMINI_API_KEY}  # the NAME of the variable holding the key; never the key
+  requests-per-minute: ${LLM_RPM:8}
+  max-retries: 6
+  timeout-seconds: 180
+  temperature: 0
+
+# Where the API reads the repository data. Paths are relative to the working directory (the repository root).
+app:
+  root: ${APP_ROOT:.}
+  catalog: catalog/field_catalog.json
+  documents: documents,documents/stretch
+  out: out
+  review-state: .review-state
+
+server:
+  port: ${PORT:8080}
+
+spring:
+  main:
+    banner-mode: off
+  jackson:
+    default-property-inclusion: non_null
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss} %-5level %logger{0} - %msg%n"

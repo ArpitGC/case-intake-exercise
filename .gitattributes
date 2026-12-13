@@ -1,0 +1,7 @@
+# Character offsets in out/ refer to the documents byte for byte: never convert their line endings.
+documents/** -text
+*.pdf binary
+
+# Everything else is LF in the repository and in checkouts, so shell scripts run on every OS.
+* text=auto eol=lf
+*.cmd text eol=crlf

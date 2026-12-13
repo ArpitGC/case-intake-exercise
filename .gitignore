@@ -1,0 +1,20 @@
+# Build output
+backend/target/
+frontend/node_modules/
+frontend/dist/
+node_modules/
+
+# Reviewer decisions made in the UI (local state, not part of the pipeline output)
+.review-state/
+
+# Secrets: keys come from the environment only. Never commit them.
+.env
+.env.*
+*.key
+
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
