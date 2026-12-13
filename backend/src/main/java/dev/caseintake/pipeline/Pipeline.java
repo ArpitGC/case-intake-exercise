@@ -22,6 +22,7 @@ import java.util.List;
 public final class Pipeline {
 
     public static final String FLAG_UNSUPPORTED_FORMAT = "unsupported_format";
+    public static final String DUPLICATES_FILE = "duplicates.json";
     private static final Logger log = LoggerFactory.getLogger(Pipeline.class);
 
     private final Catalog catalog;
@@ -65,6 +66,31 @@ public final class Pipeline {
         LlmRequest request = prompts.build(doc.id(), text);
         LlmResponse response = llm.complete(request);
         return assembler.assemble(doc.id(), text, response.modelId(), response.text());
+    }
+
+    /**
+     * Writes out/duplicates.json from the outputs already in outDir for the given documents.
+     * Reads the files rather than the run's results, so a run over a subset (--only) still compares every document.
+     */
+    public DuplicateFinder.Result writeDuplicates(List<SourceDocument> documents, Path outDir, DuplicateFinder finder) {
+        List<ExtractionOutput> outputs = new ArrayList<>();
+        for (SourceDocument doc : documents) {
+            Path f = outDir.resolve(doc.id() + ".json");
+            if (Files.exists(f)) {
+                try {
+                    outputs.add(mapper.readValue(f.toFile(), ExtractionOutput.class));
+                } catch (IOException e) {
+                    throw new UncheckedIOException("Cannot read " + f, e);
+                }
+            }
+        }
+        DuplicateFinder.Result result = finder.find(outputs);
+        try {
+            Files.writeString(outDir.resolve(DUPLICATES_FILE), mapper.writerWithDefaultPrettyPrinter().writeValueAsString(result) + "\n", StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot write " + DUPLICATES_FILE, e);
+        }
+        return result;
     }
 
     private void write(ExtractionOutput output, Path outDir) {

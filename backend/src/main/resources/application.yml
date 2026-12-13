@@ -9,6 +9,12 @@ llm:
   timeout-seconds: 180
   temperature: 0
 
+# Two documents describe the same case when no identity field differs and most shared fields agree.
+duplicates:
+  identity-sections: patient
+  min-agreeing: 6
+  min-agreement-share: 0.7
+
 # Where the API reads the repository data. Paths are relative to the working directory (the repository root).
 app:
   root: ${APP_ROOT:.}

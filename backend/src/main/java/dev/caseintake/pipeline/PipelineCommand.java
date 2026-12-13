@@ -41,11 +41,13 @@ public class PipelineCommand implements ApplicationRunner, ExitCodeGenerator {
 
     private final ObjectMapper mapper;
     private final LlmClientFactory llmFactory;
+    private final DuplicateProperties duplicates;
     private int exitCode;
 
-    public PipelineCommand(ObjectMapper mapper, LlmClientFactory llmFactory) {
+    public PipelineCommand(ObjectMapper mapper, LlmClientFactory llmFactory, DuplicateProperties duplicates) {
         this.mapper = mapper;
         this.llmFactory = llmFactory;
+        this.duplicates = duplicates;
     }
 
     @Override
@@ -65,14 +67,18 @@ public class PipelineCommand implements ApplicationRunner, ExitCodeGenerator {
             default -> throw new IllegalArgumentException("--mode must be live or replay, got " + mode);
         };
 
-        List<SourceDocument> docs = SourceDocument.scan(docFolders);
+        List<SourceDocument> all = SourceDocument.scan(docFolders);
+        List<SourceDocument> docs = all;
         if (!only.isBlank()) {
             Set<String> wanted = Set.of(only.split(","));
-            docs = docs.stream().filter(d -> wanted.contains(d.id())).toList();
+            docs = all.stream().filter(d -> wanted.contains(d.id())).toList();
         }
         log.info("Mode {}, model {}, catalog {} v{}, {} document(s)", mode, llm.modelId(), catalogPath, catalog.version(), docs.size());
 
-        List<Pipeline.Failure> failures = new Pipeline(catalog, llm, mapper).run(docs, out);
+        Pipeline pipeline = new Pipeline(catalog, llm, mapper);
+        List<Pipeline.Failure> failures = pipeline.run(docs, out);
+        DuplicateFinder.Result dupes = pipeline.writeDuplicates(all, out, duplicates.finder(catalog));
+        log.info("Duplicate groups: {}", dupes.groups().stream().map(DuplicateFinder.Group::documentIds).toList());
         if (!failures.isEmpty()) {
             failures.forEach(f -> log.error("Not processed: {}: {}", f.documentId(), f.reason()));
             exitCode = 1;

@@ -44,6 +44,11 @@ class ReplayTest {
     void replayReproducesTheCommittedOutputs() throws IOException {
         Path out = tmp.resolve("out");
         assertThat(replay(TestRepo.catalog(), out)).isEmpty();
+        // Same rules as application.yml (duplicates.*).
+        new Pipeline(TestRepo.catalog(), null, TestRepo.MAPPER)
+                .writeDuplicates(docs, out, new DuplicateFinder(TestRepo.catalog(), java.util.Set.of("patient"), 6, 0.7));
+        assertThat(TestRepo.MAPPER.readTree(out.resolve(Pipeline.DUPLICATES_FILE).toFile()))
+                .isEqualTo(TestRepo.MAPPER.readTree(TestRepo.root().resolve("out/" + Pipeline.DUPLICATES_FILE).toFile()));
         for (SourceDocument doc : docs) {
             JsonNode expected = TestRepo.MAPPER.readTree(TestRepo.root().resolve("out/" + doc.id() + ".json").toFile());
             JsonNode actual = TestRepo.MAPPER.readTree(out.resolve(doc.id() + ".json").toFile());
