@@ -7,6 +7,7 @@ import dev.caseintake.catalog.FieldType;
 import dev.caseintake.extraction.Confidence;
 import dev.caseintake.extraction.ExtractionOutput;
 import dev.caseintake.extraction.ExtractionOutput.FieldResult;
+import dev.caseintake.extraction.QuoteLocator;
 import dev.caseintake.extraction.Status;
 import org.junit.jupiter.api.Test;
 
@@ -114,6 +115,22 @@ class ExtractionAssemblerTest {
         ExtractionOutput out = assemble("```json\n{\"flags\":[\"no_adverse_event\",\"no_adverse_event\"],\"cases\":[]}\n```");
         assertThat(out.cases()).isEmpty();
         assertThat(out.flags()).containsExactly("no_adverse_event");
+    }
+
+    @Test
+    void aTooShortQuoteBorrowsTheCaseQuoteThatContainsIt() {
+        ExtractionOutput out = assemble("""
+                {"cases":[{"fields":{
+                  "age":{"status":"extracted","value":61,"confidence":"high","quotes":["Age 61"]},
+                  "code":{"status":"extracted","value":"QX","confidence":"high","quotes":["QX"]}
+                }}]}""");
+        FieldResult code = out.cases().get(0).fields().get("code");
+        assertThat(code.status()).isEqualTo(Status.UNKNOWN);
+        QuoteLocator loc = new QuoteLocator("took metformin 1000 mg and 40 mg of X; also 500 mg capsules; mgso4 given");
+        assertThat(ExtractionAssembler.widenShortQuote("mg", List.of("metformin 1000 mg", "40 mg", "mg"), loc)).isEqualTo("40 mg");
+        assertThat(ExtractionAssembler.widenShortQuote("mg", List.of("500"), loc)).isEqualTo("500 mg");
+        assertThat(ExtractionAssembler.widenShortQuote("mg", List.of("mgso4 given"), loc)).isEqualTo("mg");
+        assertThat(ExtractionAssembler.widenShortQuote("Age 61", List.of(), loc)).isEqualTo("Age 61");
     }
 
     @Test

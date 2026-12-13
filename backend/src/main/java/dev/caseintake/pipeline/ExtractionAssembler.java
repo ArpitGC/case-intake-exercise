@@ -14,12 +14,15 @@ import dev.caseintake.extraction.QuoteLocator;
 import dev.caseintake.extraction.Status;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Turns the model's answer into an output file. The model proposes; this class decides.
@@ -61,8 +64,10 @@ public final class ExtractionAssembler {
         int index = 0;
         for (JsonNode rawCase : answer.path("cases")) {
             Map<String, FieldResult> fields = new LinkedHashMap<>();
+            List<String> caseQuotes = new ArrayList<>();
+            rawCase.path("fields").forEach(f -> caseQuotes.addAll(quotes(f)));
             for (Catalog.FieldDef field : catalog.fields()) {
-                fields.put(field.id(), assembleField(field, rawCase.path("fields").get(field.id()), locator));
+                fields.put(field.id(), assembleField(field, rawCase.path("fields").get(field.id()), locator, caseQuotes));
             }
             String label = rawCase.path("label").asText("").trim();
             cases.add(new CaseResult(index++, label.isEmpty() ? "Case " + index : label, fields));
@@ -70,7 +75,7 @@ public final class ExtractionAssembler {
         return new ExtractionOutput(documentId, catalog.version(), modelId, List.copyOf(flags), cases);
     }
 
-    FieldResult assembleField(Catalog.FieldDef field, JsonNode raw, QuoteLocator locator) {
+    FieldResult assembleField(Catalog.FieldDef field, JsonNode raw, QuoteLocator locator, List<String> caseQuotes) {
         if (raw == null || !raw.isObject()) {
             return FieldResult.unknown(NOTE_NOT_IN_ANSWER);
         }
@@ -96,7 +101,8 @@ public final class ExtractionAssembler {
 
         List<Provenance> provenance = new ArrayList<>();
         List<String> missing = new ArrayList<>();
-        for (String quote : quotes(raw)) {
+        for (String modelQuote : quotes(raw)) {
+            String quote = widenShortQuote(modelQuote, caseQuotes, locator);
             locator.locate(quote).ifPresentOrElse(
                     span -> {
                         Provenance p = new Provenance(span.quote(), span.start(), span.end(), span.page());
@@ -104,7 +110,7 @@ public final class ExtractionAssembler {
                             provenance.add(p);
                         }
                     },
-                    () -> missing.add(quote));
+                    () -> missing.add(modelQuote));
         }
         if (provenance.isEmpty()) {
             return FieldResult.unknown(join("Model value " + value + " rejected: no quote found in the document"
@@ -120,6 +126,54 @@ public final class ExtractionAssembler {
             note = join("Quote(s) not found in the document and dropped: " + missing + ".", note);
         }
         return new FieldResult(Status.EXTRACTED, value, confidence.orElse(Confidence.LOW), provenance, note);
+    }
+
+    /**
+     * A quote too short to be evidence on its own (for example a unit, "mg") is ambiguous in the document and fails
+     * the provenance check. It is replaced by
+     * <ol>
+     *   <li>the shortest other quote from the same case that contains it as a word (the dose quote "40 mg"), or</li>
+     *   <li>another quote from the same case extended to the short quote when they are adjacent in the document
+     *       ("500" followed by " mg" gives "500 mg").</li>
+     * </ol>
+     * If neither exists, the short quote is kept; it will not be found and the value is not extracted.
+     */
+    static String widenShortQuote(String quote, List<String> caseQuotes, QuoteLocator locator) {
+        String needle = QuoteLocator.normalise(quote);
+        if (needle.length() >= QuoteLocator.MIN_QUOTE_LENGTH || needle.isEmpty()) {
+            return quote;
+        }
+        Optional<String> containing = caseQuotes.stream()
+                .filter(q -> QuoteLocator.normalise(q).length() >= QuoteLocator.MIN_QUOTE_LENGTH)
+                .filter(q -> containsWord(QuoteLocator.normalise(q), needle))
+                .min(Comparator.comparingInt(String::length).thenComparing(q -> q));
+        if (containing.isPresent()) {
+            return containing.get();
+        }
+        String text = locator.text();
+        int[] cps = text.codePoints().toArray();
+        for (String q : caseQuotes) {
+            Optional<QuoteLocator.Span> span = locator.locate(q);
+            if (span.isEmpty()) continue;
+            int s = span.get().start();
+            int e = span.get().end();
+            String after = new String(cps, e, Math.min(cps.length - e, needle.length() + 2));
+            Matcher m = Pattern.compile("^\\s?(" + Pattern.quote(quote.strip()) + ")(\\W|$)", Pattern.CASE_INSENSITIVE).matcher(after);
+            if (m.find()) {
+                return new String(cps, s, e - s + m.end(1));
+            }
+            int from = Math.max(0, s - needle.length() - 1);
+            String before = new String(cps, from, s - from);
+            Matcher b = Pattern.compile("(^|\\W)(" + Pattern.quote(quote.strip()) + ")\\s?$", Pattern.CASE_INSENSITIVE).matcher(before);
+            if (b.find()) {
+                return new String(cps, from + b.start(2), e - from - b.start(2));
+            }
+        }
+        return quote;
+    }
+
+    private static boolean containsWord(String haystack, String word) {
+        return !word.isEmpty() && Pattern.compile("(^|\\W)" + Pattern.quote(word) + "(\\W|$)").matcher(haystack).find();
     }
 
     private JsonNode parse(String documentId, String answerText) {

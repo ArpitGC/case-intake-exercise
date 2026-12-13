@@ -58,14 +58,14 @@ Options: `--docs=documents,documents/stretch` (folders to read), `--catalog=...`
 
 ### Provider and model
 
-Used for the committed outputs: **Google Gemini, `gemini-2.5-flash`**, free tier, temperature 0, JSON response mode.
+Used for the committed outputs: **Google Gemini, `gemini-3.8-flash`**, free tier, temperature 0, JSON response mode.
 
 Switching provider is configuration (`backend/src/main/resources/application.yml`, or environment variables):
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `LLM_PROVIDER` | `gemini` | `gemini` or `openai-compatible` (OpenAI, Groq, OpenRouter, a local Ollama) |
-| `LLM_MODEL` | `gemini-2.5-flash` | model name at that provider |
+| `LLM_MODEL` | `gemini-3.8-flash` | model name at that provider |
 | `LLM_BASE_URL` | provider default | e.g. `http://localhost:11434/v1` for Ollama |
 | `LLM_API_KEY_ENV` | `GEMINI_API_KEY` | the *name* of the variable that holds the key |
 | `LLM_RPM` | `8` | requests per minute, to stay under free-tier limits |

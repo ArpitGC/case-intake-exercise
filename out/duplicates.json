@@ -1,0 +1,7 @@
+{
+  "groups" : [ {
+    "document_ids" : [ "S01", "S02" ],
+    "confidence" : "high",
+    "reason" : "'Mrs E.W.' and 'E.W.': 13 of 16 fields extracted in both agree (Patient initials, Age (years), Sex, Suspect drug, Dose, Dose unit, Route, Drug start date, Reaction onset date, Outcome, Seriousness, Country of occurrence, Concomitant drugs); differ: Reactions, Reporter, Report date"
+  } ]
+}

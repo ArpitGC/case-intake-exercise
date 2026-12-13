@@ -1,0 +1,211 @@
+{
+  "document_id" : "D05",
+  "catalog_version" : "1.0",
+  "model" : "gemini/gemini-3.8-flash",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "D.L.",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "value" : "DL",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "D.L",
+          "start" : 276,
+          "end" : 279,
+          "page" : 1
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "conflict",
+        "note" : "Age is reported as 54 on page 1 and as 45 in the narrative on page 2."
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "value" : "male",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Sex: Male",
+          "start" : 289,
+          "end" : 298,
+          "page" : 1
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "value" : "clozapine",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Clozapine 100 mg tablets",
+          "start" : 362,
+          "end" : 386,
+          "page" : 1
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "value" : 300,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Current dose 300 mg",
+          "start" : 388,
+          "end" : 407,
+          "page" : 1
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "value" : "mg",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "300 mg",
+          "start" : 401,
+          "end" : 407,
+          "page" : 1
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "value" : "oral",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "orally",
+          "start" : 408,
+          "end" : 414,
+          "page" : 1
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "value" : "2026-02-09",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Date started: 9 February 2026",
+          "start" : 460,
+          "end" : 489,
+          "page" : 1
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "value" : [ "agranulocytosis", "neutropenic fever", "sore throat", "fever" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Agranulocytosis",
+          "start" : 1807,
+          "end" : 1822,
+          "page" : 3
+        }, {
+          "quote" : "neutropenic fever",
+          "start" : 1828,
+          "end" : 1845,
+          "page" : 3
+        }, {
+          "quote" : "sore throat",
+          "start" : 1185,
+          "end" : 1196,
+          "page" : 2
+        }, {
+          "quote" : "fever",
+          "start" : 1201,
+          "end" : 1206,
+          "page" : 2
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "value" : "2026-04-04",
+        "confidence" : "low",
+        "provenance" : [ {
+          "quote" : "6 April 2026",
+          "start" : 1069,
+          "end" : 1081,
+          "page" : 2
+        }, {
+          "quote" : "for two days",
+          "start" : 1231,
+          "end" : 1243,
+          "page" : 2
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "value" : "recovering",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "improving",
+          "start" : 1685,
+          "end" : 1694,
+          "page" : 3
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "value" : [ "life_threatening", "hospitalization" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Life-threatening: Yes",
+          "start" : 1742,
+          "end" : 1763,
+          "page" : 3
+        }, {
+          "quote" : "Hospitalisation: Yes",
+          "start" : 1764,
+          "end" : 1784,
+          "page" : 3
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "value" : "physician",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Consultant Psychiatrist",
+          "start" : 225,
+          "end" : 248,
+          "page" : 1
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "value" : "2026-04-11",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Report date: 11 April 2026",
+          "start" : 159,
+          "end" : 185,
+          "page" : 1
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "value" : "AU",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Brisbane, Queensland, Australia",
+          "start" : 49,
+          "end" : 80,
+          "page" : 1
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "extracted",
+        "value" : [ "sodium valproate", "lorazepam" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Sodium valproate",
+          "start" : 553,
+          "end" : 569,
+          "page" : 1
+        }, {
+          "quote" : "Lorazepam",
+          "start" : 610,
+          "end" : 619,
+          "page" : 1
+        } ]
+      }
+    }
+  } ]
+}

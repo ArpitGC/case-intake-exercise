@@ -17,7 +17,8 @@ import java.util.regex.Pattern;
 public final class QuoteLocator {
 
     private static final Pattern PAGE_MARKER = Pattern.compile("Page\\s+(\\d+)\\s+of\\s+\\d+", Pattern.CASE_INSENSITIVE);
-    private static final int MIN_QUOTE_LENGTH = 3;
+    /** The checker rejects quotes shorter than this. */
+    public static final int MIN_QUOTE_LENGTH = 3;
 
     private final String text;
     private final int[] codePoints;
@@ -86,7 +87,7 @@ public final class QuoteLocator {
         return codePoints.length;
     }
 
-    static String normalise(String s) {
+    public static String normalise(String s) {
         StringBuilder sb = new StringBuilder();
         boolean lastWasSpace = true;
         for (int cp : s.codePoints().toArray()) {

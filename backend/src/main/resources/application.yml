@@ -1,12 +1,12 @@
 # Model used by the live pipeline. Switching provider is a change here (or the matching LLM_* environment variable).
 llm:
   provider: ${LLM_PROVIDER:gemini}            # gemini | openai-compatible
-  model: ${LLM_MODEL:gemini-2.5-flash}
+  model: ${LLM_MODEL:gemini-3.8-flash}
   base-url: ${LLM_BASE_URL:}                   # empty = provider default
   api-key-env: ${LLM_API_KEY_ENV:GEMINI_API_KEY}  # the NAME of the variable holding the key; never the key
   requests-per-minute: ${LLM_RPM:8}
   max-retries: 6
-  timeout-seconds: 180
+  timeout-seconds: 600
   temperature: 0
 
 # Two documents describe the same case when no identity field differs and most shared fields agree.

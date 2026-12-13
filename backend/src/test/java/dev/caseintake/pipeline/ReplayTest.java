@@ -130,6 +130,7 @@ class ReplayTest {
                 for (Path f : files.filter(Files::isRegularFile).toList()) {
                     String s = Files.readString(f);
                     assertThat(s).as(f.toString()).doesNotContainPattern("AIza[0-9A-Za-z_\\-]{20,}");
+                    assertThat(s).as(f.toString()).doesNotContainPattern("AQ\\.[0-9A-Za-z_\\-]{20,}");
                     assertThat(s).as(f.toString()).doesNotContainPattern("sk-[A-Za-z0-9_\\-]{20,}");
                     assertThat(s).as(f.toString()).doesNotContainPattern("(?i)x-goog-api-key|authorization: bearer");
                 }
