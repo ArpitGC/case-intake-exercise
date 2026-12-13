@@ -83,7 +83,7 @@ public final class ReviewStore {
         try {
             Files.createDirectories(dir);
             Files.writeString(dir.resolve(documentId + ".json"),
-                    mapper.writerWithDefaultPrettyPrinter().writeValueAsString(doc), StandardCharsets.UTF_8);
+                    dev.caseintake.extraction.PrettyJson.writer(mapper).writeValueAsString(doc), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot write review state for " + documentId, e);
         }

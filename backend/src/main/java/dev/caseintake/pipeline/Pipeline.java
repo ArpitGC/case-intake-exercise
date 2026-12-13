@@ -86,7 +86,7 @@ public final class Pipeline {
         }
         DuplicateFinder.Result result = finder.find(outputs);
         try {
-            Files.writeString(outDir.resolve(DUPLICATES_FILE), mapper.writerWithDefaultPrettyPrinter().writeValueAsString(result) + "\n", StandardCharsets.UTF_8);
+            Files.writeString(outDir.resolve(DUPLICATES_FILE), dev.caseintake.extraction.PrettyJson.writer(mapper).writeValueAsString(result) + "\n", StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot write " + DUPLICATES_FILE, e);
         }
@@ -96,7 +96,7 @@ public final class Pipeline {
     private void write(ExtractionOutput output, Path outDir) {
         try {
             Files.createDirectories(outDir);
-            String json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(output);
+            String json = dev.caseintake.extraction.PrettyJson.writer(mapper).writeValueAsString(output);
             Files.writeString(outDir.resolve(output.documentId() + ".json"), json + "\n", StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot write output for " + output.documentId(), e);

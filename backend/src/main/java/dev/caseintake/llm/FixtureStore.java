@@ -53,7 +53,7 @@ public final class FixtureStore {
             res.set("http_body", response.rawResponse());
         }
         try {
-            String json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
+            String json = dev.caseintake.extraction.PrettyJson.writer(mapper).writeValueAsString(root);
             if (secretToRedact != null && !secretToRedact.isBlank()) {
                 json = json.replace(secretToRedact, REDACTED);
             }
